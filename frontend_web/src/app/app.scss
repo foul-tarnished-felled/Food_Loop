@@ -1,0 +1,30 @@
+/* Root App Styles */
+
+.app-nav {
+  display: flex;
+  gap: 4px;
+  padding: 8px 24px;
+  background: rgba(15, 23, 42, 0.95);
+  border-bottom: 1px solid var(--color-border);
+  backdrop-filter: blur(12px);
+
+  a {
+    padding: 8px 20px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    transition: all var(--transition-fast);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--color-text);
+      background: var(--color-bg-card);
+    }
+
+    &.active {
+      color: var(--color-primary-light);
+      background: rgba(16, 185, 129, 0.1);
+    }
+  }
+}

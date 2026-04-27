@@ -1,0 +1,53 @@
+<div class="map-page">
+  <div class="map-sidebar">
+    <div class="sidebar-header">
+      <h2>🗺️ Live NGO Tracker</h2>
+      <p class="sidebar-subtitle">Real-time van locations</p>
+    </div>
+
+    <div class="ngo-list">
+      @if (ngos().length === 0) {
+        <div class="empty-state">
+          <p>No active NGOs</p>
+          <p class="muted">Waiting for location pings…</p>
+        </div>
+      }
+      @for (ngo of ngos(); track ngo.ngo_id) {
+        <button
+          class="ngo-item"
+          [class.active]="selectedNgo()?.ngo_id === ngo.ngo_id"
+          (click)="selectNgo(ngo)"
+        >
+          <div class="ngo-icon">🚐</div>
+          <div class="ngo-info">
+            <span class="ngo-name">{{ ngo.ngo_id | slice:0:8 }}…</span>
+            <span class="ngo-coords">{{ ngo.current_lat | number:'1.4-4' }}, {{ ngo.current_lng | number:'1.4-4' }}</span>
+            <span class="ngo-ping">Last ping: {{ getTimeSince(ngo.last_ping_at) }}</span>
+          </div>
+          <div class="ngo-status-dot"></div>
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="map-area">
+    <div #mapContainer class="map-container" id="google-map">
+      @if (!mapLoaded()) {
+        <div class="map-loading">
+          <span class="spinner-lg"></span>
+          <p>Loading map…</p>
+        </div>
+      }
+    </div>
+
+    @if (selectedNgo()) {
+      <div class="ngo-detail-card">
+        <h3>🚐 NGO Van Detail</h3>
+        <div class="detail-row"><span>ID:</span><span>{{ selectedNgo()!.ngo_id | slice:0:12 }}…</span></div>
+        <div class="detail-row"><span>Lat:</span><span>{{ selectedNgo()!.current_lat | number:'1.6-6' }}</span></div>
+        <div class="detail-row"><span>Lng:</span><span>{{ selectedNgo()!.current_lng | number:'1.6-6' }}</span></div>
+        <div class="detail-row"><span>Ping:</span><span>{{ getTimeSince(selectedNgo()!.last_ping_at) }}</span></div>
+      </div>
+    }
+  </div>
+</div>

@@ -1,0 +1,82 @@
+<div class="dashboard-container">
+  <header class="dashboard-header">
+    <div class="header-content">
+      <div class="logo-group">
+        <div class="logo-icon">🍲</div>
+        <div>
+          <h1>Open FoodLoop</h1>
+          <p class="tagline">Donor Dashboard</p>
+        </div>
+      </div>
+      <div class="header-badge"><span class="pulse-dot"></span> Live</div>
+    </div>
+  </header>
+
+  <main class="dashboard-main">
+    @if (stats()) {
+      <section class="stats-grid" id="stats-section">
+        <div class="stat-card"><div class="stat-icon green">📦</div><div class="stat-info"><span class="stat-value">{{ stats()!.active_batches }}</span><span class="stat-label">Active Batches</span></div></div>
+        <div class="stat-card"><div class="stat-icon amber">🍽️</div><div class="stat-info"><span class="stat-value">{{ stats()!.total_available_servings }}</span><span class="stat-label">Servings Available</span></div></div>
+        <div class="stat-card"><div class="stat-icon blue">🚐</div><div class="stat-info"><span class="stat-value">{{ stats()!.in_transit }}</span><span class="stat-label">In Transit</span></div></div>
+        <div class="stat-card"><div class="stat-icon purple">✅</div><div class="stat-info"><span class="stat-value">{{ stats()!.completed_rescues }}</span><span class="stat-label">Rescues Done</span></div></div>
+      </section>
+    }
+
+    <div class="content-grid">
+      <section class="card form-card" id="log-food-form">
+        <div class="card-header"><h2>➕ Log Surplus Food</h2><p class="card-subtitle">Submit a new batch for rescue</p></div>
+        <form (ngSubmit)="submitBatch()" class="food-form">
+          <div class="form-group">
+            <label for="donor-select">Donor</label>
+            <select id="donor-select" [ngModel]="donorId()" (ngModelChange)="donorId.set($event)" name="donorId">
+              @for (d of donors; track d.id) { <option [value]="d.id">{{ d.name }}</option> }
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label for="servings-input">Servings</label><input id="servings-input" type="number" [ngModel]="servings()" (ngModelChange)="servings.set($event)" name="servings" min="1" max="10000" required placeholder="e.g. 50" /></div>
+            <div class="form-group"><label for="expiry-input">Expires In (hrs)</label><input id="expiry-input" type="number" [ngModel]="expiryHours()" (ngModelChange)="expiryHours.set($event)" name="expiryHours" min="0.5" max="24" step="0.5" required placeholder="e.g. 4" /></div>
+          </div>
+          <div class="form-group"><label for="desc-input">Description</label><input id="desc-input" type="text" [ngModel]="description()" (ngModelChange)="description.set($event)" name="description" placeholder="e.g. Biryani — 50 plates" maxlength="500" /></div>
+          <button type="submit" class="btn-submit" id="submit-food-btn" [disabled]="isSubmitting()">
+            @if (isSubmitting()) { <span class="spinner"></span> Submitting… } @else { 🚀 Submit Batch }
+          </button>
+          @if (submitSuccess()) { <div class="alert alert-success">✅ Batch logged! NGOs notified.</div> }
+          @if (submitError()) { <div class="alert alert-error">❌ {{ submitError() }}</div> }
+        </form>
+      </section>
+
+      <section class="card batches-card" id="batches-list">
+        <div class="card-header">
+          <h2>📋 Available Batches</h2>
+          <span class="badge">{{ batches().length }} active</span>
+        </div>
+        <p class="click-hint">💡 Click any batch to get directions to the nearest NGO van</p>
+        <div class="batches-list">
+          @if (batches().length === 0) {
+            <div class="empty-state"><p>No active batches</p><p class="muted">Log a batch to get started!</p></div>
+          }
+          @for (batch of batches(); track batch.id) {
+            <button
+              class="batch-item"
+              id="batch-{{ batch.id }}"
+              (click)="routeToNearestNgo(batch)"
+              [title]="'Click to get directions to nearest NGO for: ' + (batch.description || 'Food Batch')"
+            >
+              <div class="batch-info">
+                <span class="batch-desc">{{ batch.description || 'Food Batch' }}</span>
+                <div class="batch-meta">
+                  <span>🍽️ {{ batch.servings }} servings</span>
+                  <span>⏱️ {{ getTimeRemaining(batch.expiry_timestamp) }}</span>
+                </div>
+              </div>
+              <div class="batch-right">
+                <span class="status-pill" [ngClass]="getStatusClass(batch.status)">{{ batch.status }}</span>
+                <span class="route-cta">🗺️ Route</span>
+              </div>
+            </button>
+          }
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
