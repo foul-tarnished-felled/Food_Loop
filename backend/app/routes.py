@@ -221,6 +221,6 @@ async def get_dashboard_stats():
         if not row:
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail="Dashboard stats view returned no data.",
+                detail="Dashboard stats view returned no data.",oegmgmggjdf
             )
     return DashboardStats(**dict(row))
